@@ -15,12 +15,21 @@ It outputs a text summary, JSON, or a one-page HTML dashboard.
 ```bash
 python cli.py northwind_q3_2026.txt --compare northwind_q2_2026.txt --html report.html
 python cli.py northwind_q3_2026.txt --json
-python -m pytest -q      # 13 tests
+python -m pytest -q      # 26 tests
 ```
 
 **AI mode (optional):** `pip install anthropic`, set `ANTHROPIC_API_KEY`, add `--ai`, and Claude writes the summary and lists analyst concerns as structured JSON. Without a key it falls back to the offline rule-based mode automatically.
 
 The samples are a **fictional company** (Northwind Outdoor Co.) written for this demo, so the repo doesn't copy anyone's real transcript. Any public transcript in the same `Speaker: text` format works.
+
+## Security
+
+I attacked this project the way a hacker would (December 2026):
+
+- **One crafted line could freeze it.** A long run of digits took 29 seconds to scan. The number patterns are bounded now.
+- **Bad AI replies crashed the report.** The reply is only used if it has the expected shape.
+- **Instructions hidden in a transcript.** The transcript is marked as data for the model, and its reply can only fill in text.
+- **Scripts in a transcript** were already shown as plain text. There's a test for that now, and the report also blocks all scripts.
 
 ## What broke and how I fixed it
 
@@ -35,7 +44,7 @@ The samples are a **fictional company** (Northwind Outdoor Co.) written for this
 | `analyst.py` | Parsing, guidance/risk/number extraction, sentiment, quarter comparison, optional Claude call |
 | `report.py` | HTML dashboard |
 | `cli.py` | Command line |
-| `test_analyst.py` | 13 pytest tests |
+| `test_analyst.py` | 26 pytest tests |
 | `northwind_q2_2026.txt`, `northwind_q3_2026.txt` | Two quarters of a fictional company's calls |
 
 Built with AI help (Claude) for writing and debugging the code.

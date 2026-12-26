@@ -1,5 +1,9 @@
+import time
+
+import pytest
+
 from analyst import (analyze, compare, find_guidance, hedge_rate,
-                     parse_transcript, score_sentiment)
+                     parse_transcript, score_sentiment, validate_ai)
 from report import render
 
 Q2 = open("northwind_q2_2026.txt", encoding="utf-8").read()
@@ -82,3 +86,29 @@ def test_analyst_questions_are_not_guidance():
 def test_wage_inflation_flagged():
     r = analyze(Q3)
     assert "costs / inflation" in r.risks
+
+
+# ---- attacks ----
+
+def test_html_in_a_transcript_stays_text():
+    page = render(analyze('Company: <script>alert(1)</script>\nQuarter: "><img src=x onerror=alert(1)>\n'
+                          "CEO: Our guidance is <b>raised</b> 5% and demand risk <script>x</script> is up.\n"))
+    assert "<script" not in page and "<img" not in page and "<b>raised" not in page
+    assert "Content-Security-Policy" in page
+
+
+@pytest.mark.parametrize("text", ["1" * 200_000 + " guidance", "$" + "1," * 100_000, "Q" * 200_000, "Company:" + "\n" * 100_000])
+def test_crafted_text_does_not_stall(text):
+    t0 = time.time()
+    analyze("Company: X\nCEO: " + text)
+    assert time.time() - t0 < 2
+
+
+@pytest.mark.parametrize("reply", [None, [1, 2], "x", {}, {"summary": ["a"]}, {"summary": {"x": 1}}, {"summary": ""}])
+def test_bad_ai_replies_are_ignored(reply):
+    assert validate_ai(reply) is None
+
+
+def test_good_ai_reply_is_kept_and_cleaned():
+    r = validate_ai({"summary": "Fine.\x1b[2J", "risks": ["a", 3], "guidance": "no"})
+    assert r["summary"].startswith("Fine.") and "\x1b" not in r["summary"] and r["risks"] == ["a"] and r["guidance"] == []

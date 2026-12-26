@@ -1,0 +1,3 @@
+# Needed for tests. "anthropic" is only for --ai.
+pytest>=8
+anthropic>=0.40

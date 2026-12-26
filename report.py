@@ -36,6 +36,7 @@ def render(report, comparison=None):
 
     return f"""<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'">
 <title>{e(report.company)} {e(report.quarter)} call analysis</title>
 <style>
 body{{font:16px/1.5 system-ui,sans-serif;max-width:860px;margin:40px auto;padding:0 16px;color:#222}}

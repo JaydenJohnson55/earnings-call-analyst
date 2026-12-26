@@ -8,9 +8,18 @@ Examples:
 
 import argparse
 import json
+import sys
 
-from analyst import analyze, compare, to_json
+from analyst import MAX_CHARS, analyze, compare, to_json
 from report import render
+
+
+def read(path):
+    try:
+        with open(path, encoding="utf-8") as f:
+            return f.read(MAX_CHARS)
+    except (OSError, UnicodeDecodeError) as e:
+        sys.exit(f"Can't read that transcript: {e}")
 
 
 def main():
@@ -22,13 +31,11 @@ def main():
     p.add_argument("--ai", action="store_true", help="use Claude for the summary")
     args = p.parse_args()
 
-    with open(args.transcript, encoding="utf-8") as f:
-        current = analyze(f.read(), use_ai=args.ai)
+    current = analyze(read(args.transcript), use_ai=args.ai)
 
     comparison = None
     if args.compare:
-        with open(args.compare, encoding="utf-8") as f:
-            comparison = compare(analyze(f.read()), current)
+        comparison = compare(analyze(read(args.compare)), current)
 
     if args.json:
         out = to_json(current)
